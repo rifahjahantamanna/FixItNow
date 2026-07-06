@@ -1,13 +1,189 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
+// schema.prisma
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// ─────────────────────────────
+// ENUMS
+// ─────────────────────────────
+
+enum Role {
+  CUSTOMER
+  TECHNICIAN
+  ADMIN
+}
+
+enum BookingStatus {
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  PAID
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum PaymentProvider {
+  SSLCOMMERZ
+}
+
+// ─────────────────────────────
+// MODELS
+// ─────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role
+  isBanned  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // 1:1 — only populated if role == TECHNICIAN
+  technicianProfile TechnicianProfile?
+
+  // A user acting as customer can have many bookings
+  bookingsAsCustomer   Booking[] @relation("CustomerBookings")
+  // A user acting as technician can have many bookings
+  bookingsAsTechnician Booking[] @relation("TechnicianBookings")
+
+  reviewsWritten Review[] @relation("ReviewsByCustomer")
+
+  @@map("users")
+}
+
+model TechnicianProfile {
+  id         String   @id @default(uuid())
+  userId     String   @unique   // enforces 1:1 with User
+  user       User     @relation(fields: [userId], references: [id])
+
+  bio        String?
+  skills     String[]           // Postgres native array — e.g. ["plumbing", "wiring"]
+  experience Int                // years of experience
+  hourlyRate Decimal            // pricing — Decimal, never Float, for money
+
+  services      Service[]
+  availability  TechnicianAvailability[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("technician_profiles")
+}
+
+model TechnicianAvailability {
+  id                  String            @id @default(uuid())
+  technicianProfileId String
+  technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id])
+
+  startTime DateTime
+  endTime   DateTime
+  isBooked  Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@map("technician_availabilities")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+
+  services Service[]
+
+  createdAt DateTime @default(now())
+
+  @@map("categories")
+}
+
+model Service {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  price       Decimal
+
+  categoryId String
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  technicianProfileId String
+  technicianProfile   TechnicianProfile @relation(fields: [technicianProfileId], references: [id])
+
+  bookings Booking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("services")
+}
+
+model Booking {
+  id     String        @id @default(uuid())
+  status BookingStatus @default(REQUESTED)
+
+  customerId String
+  customer   User   @relation("CustomerBookings", fields: [customerId], references: [id])
+
+  technicianId String
+  technician   User   @relation("TechnicianBookings", fields: [technicianId], references: [id])
+
+  serviceId String
+  service   Service @relation(fields: [serviceId], references: [id])
+
+  scheduledAt DateTime  // the booked time slot
+
+  payment Payment?
+  review  Review?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("bookings")
+}
+
+model Payment {
+  id            String          @id @default(uuid())
+  bookingId     String          @unique   // 1:1 — one payment record per booking
+  booking       Booking         @relation(fields: [bookingId], references: [id])
+
+  transactionId String?         @unique   // set once SSLCommerz returns it
+  amount        Decimal
+  method        String?         // e.g. "card", "mobile banking" — SSLCommerz returns this
+  provider      PaymentProvider @default(SSLCOMMERZ)
+  status        PaymentStatus   @default(PENDING)
+  paidAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("payments")
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  bookingId String   @unique   // 1:1 — one review per completed booking
+  booking   Booking  @relation(fields: [bookingId], references: [id])
+
+  customerId String
+  customer   User   @relation("ReviewsByCustomer", fields: [customerId], references: [id])
+
+  rating  Int      // e.g. 1–5, validate this range in your route handler
+  comment String?
+
+  createdAt DateTime @default(now())
+
+  @@map("reviews")
 }
