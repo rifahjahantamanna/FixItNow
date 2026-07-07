@@ -3,6 +3,7 @@ import cors from "cors";
 import { success } from "./utils/ApiResponse";
 import { errorHandler } from "./middlewares/errorHandler";
 import { notFound } from "./middlewares/notFound";
+import authRoutes from "./modules/auth/auth.routes";
 
 const app = express();
 
@@ -13,10 +14,9 @@ app.get("/health", (req, res) => {
   success(res, { status: "ok" }, "Server is healthy");
 });
 
-// all your future feature routes go here, e.g.:
-// app.use("/api/auth", authRoutes);
+app.use("/api/auth", authRoutes);
 
-app.use(notFound);       // must come AFTER all real routes
-app.use(errorHandler);   // must come LAST of all
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;
