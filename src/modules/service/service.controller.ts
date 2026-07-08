@@ -22,7 +22,7 @@ export const getTechnicians = async (req: Request, res: Response, next: NextFunc
 
 export const getTechnicianById = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    const technician = await serviceService.getTechnicianById(req.params.id);
+    const technician = await serviceService.getTechnicianById(req.params.id as string);
     success(res, technician, "Technician fetched");
   } catch (err) {
     next(err);
