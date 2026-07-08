@@ -65,27 +65,27 @@ async function main() {
     },
   });
 
-  const plumbingCategory = await prisma.category.findUnique({
-    where: { name: "Plumbing" },
+ const plumbingCategory = await prisma.category.findUnique({
+  where: { name: "Plumbing" },
+});
+
+if (plumbingCategory) {
+  const existingService = await prisma.service.findFirst({
+    where: { title: "Leak Repair", technicianProfileId: techProfile.id },
   });
 
-  if (plumbingCategory) {
-    await prisma.service.upsert({
-      where: { id: "seed-service-plumbing-1" }, // won't match on first run, that's fine
-      update: {},
-      create: {
-        id: "seed-service-plumbing-1",
+  if (!existingService) {
+    await prisma.service.create({
+      data: {
         title: "Leak Repair",
         description: "Fix leaking pipes and faucets",
         price: 800,
         categoryId: plumbingCategory.id,
         technicianProfileId: techProfile.id,
       },
-    }).catch(() => {
-      // if a fixed id conflicts with uuid default generation elsewhere, ignore for seed purposes
     });
   }
-
+}
   console.log("✅ Sample technician + service seeded:", techUser.email);
 
   console.log("\n--- CREDENTIALS FOR TESTING ---");
