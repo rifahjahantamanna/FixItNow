@@ -11,7 +11,7 @@ FixItNow is a backend API for a home services marketplace where customers can br
 |------|------|
 | **Live API** | https://fixitnow-mcum.onrender.com |
 | **API Documentation (Postman)** | https://documenter.getpostman.com/view/55440205/2sBY4LR2RJ |
-| **GitHub Repository** | *(add your repo URL here)* |
+| **GitHub Repository** | https://github.com/rifahjahantamanna/FixItNow.git |
 | **Demo Video** | *(add your video URL here)* |
 
 > ⚠️ **Note:** This is deployed on Render's free tier, which spins down after ~15 minutes of inactivity. The first request after idle time may take 30–60 seconds to respond while the server wakes up.
