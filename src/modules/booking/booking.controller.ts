@@ -23,7 +23,7 @@ export const getMyBookings = async (req: Request, res: Response, next: NextFunct
 export const getBookingById = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const booking = await bookingService.getBookingById(
-      req.params.id,
+      req.params.id as string,
       req.user!.userId,
       req.user!.role
     );
