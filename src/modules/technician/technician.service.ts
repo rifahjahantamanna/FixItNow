@@ -89,3 +89,15 @@ export const updateBookingStatus = async (
     data: { status: input.status },
   });
 };
+export const getMyProfile = async (userId: string) => {
+  const profile = await prisma.technicianProfile.findUnique({
+    where: { userId },
+    include: { services: { include: { category: true } } },
+  });
+
+  if (!profile) {
+    throw new ApiError(404, "Technician profile not found");
+  }
+
+  return profile;
+};

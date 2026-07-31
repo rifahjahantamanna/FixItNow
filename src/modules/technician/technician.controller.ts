@@ -41,3 +41,11 @@ export const updateBookingStatus = async (req: Request, res: Response, next: Nex
     next(err);
   }
 };
+export const getMyProfile = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const profile = await technicianService.getMyProfile(req.user!.userId);
+    success(res, profile, "Profile fetched");
+  } catch (err) {
+    next(err);
+  }
+};
