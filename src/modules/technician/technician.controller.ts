@@ -49,3 +49,11 @@ export const getMyProfile = async (req: Request, res: Response, next: NextFuncti
     next(err);
   }
 };
+export const createService = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const service = await technicianService.createService(req.user!.userId, req.body);
+    success(res, service, "Service created", 201);
+  } catch (err) {
+    next(err);
+  }
+};

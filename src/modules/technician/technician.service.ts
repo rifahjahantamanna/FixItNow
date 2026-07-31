@@ -4,6 +4,7 @@ import {
   UpdateProfileInput,
   CreateAvailabilityInput,
   UpdateBookingStatusInput,
+  CreateServiceInput
 } from "../../validators/technician.validator";
 
 export const updateProfile = async (userId: string, input: UpdateProfileInput) => {
@@ -100,4 +101,21 @@ export const getMyProfile = async (userId: string) => {
   }
 
   return profile;
+};
+export const createService = async (userId: string, input: CreateServiceInput) => {
+  const profile = await prisma.technicianProfile.findUnique({ where: { userId } });
+
+  if (!profile) {
+    throw new ApiError(404, "Technician profile not found");
+  }
+
+  return prisma.service.create({
+    data: {
+      title: input.title,
+      description: input.description,
+      price: input.price,
+      categoryId: input.categoryId,
+      technicianProfileId: profile.id,
+    },
+  });
 };
