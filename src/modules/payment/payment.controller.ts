@@ -11,32 +11,35 @@ export const createPayment = async (req: Request, res: Response, next: NextFunct
   }
 };
 
-// Hit directly by the browser after SSLCommerz redirects post-payment (POST, form-encoded)
+// Hit directly by the browser after SSLCommerz redirects post-payment (POST, form-encoded).
+// We confirm the payment server-side, then redirect the browser to a frontend page.
 export const handleSuccess = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const payment = await paymentService.confirmPayment(req.body.val_id);
-    success(res, payment, "Payment confirmed successfully");
+    res.redirect(
+      `${process.env.FRONTEND_URL}/payment/success?bookingId=${payment.bookingId}`
+    );
   } catch (err) {
-    next(err);
+    res.redirect(`${process.env.FRONTEND_URL}/payment/fail`);
   }
 };
 
 export const handleFail = async (req: Request, res: Response, next: NextFunction) => {
   try {
     await paymentService.markPaymentFailed(req.body.tran_id);
-    success(res, null, "Payment failed", 200);
   } catch (err) {
-    next(err);
+    // even if this fails, still send the user to the fail page
   }
+  res.redirect(`${process.env.FRONTEND_URL}/payment/fail`);
 };
 
 export const handleCancel = async (req: Request, res: Response, next: NextFunction) => {
   try {
     await paymentService.markPaymentFailed(req.body.tran_id);
-    success(res, null, "Payment cancelled", 200);
   } catch (err) {
-    next(err);
+    // even if this fails, still send the user to the cancel page
   }
+  res.redirect(`${process.env.FRONTEND_URL}/payment/cancel`);
 };
 
 // IPN = server-to-server notification SSLCommerz sends independently of the browser redirect.
