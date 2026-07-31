@@ -14,6 +14,7 @@ export const createPayment = async (req: Request, res: Response, next: NextFunct
 // Hit directly by the browser after SSLCommerz redirects post-payment (POST, form-encoded).
 // We confirm the payment server-side, then redirect the browser to a frontend page.
 export const handleSuccess = async (req: Request, res: Response, next: NextFunction) => {
+  console.log("FRONTEND_URL is:", process.env.FRONTEND_URL); // temporary debug line
   try {
     const payment = await paymentService.confirmPayment(req.body.val_id);
     res.redirect(
