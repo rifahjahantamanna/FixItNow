@@ -46,3 +46,11 @@ export const createCategory = async (req: Request, res: Response, next: NextFunc
     next(err);
   }
 };
+export const deleteCategory = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await adminService.deleteCategory(req.params.id as string);
+    success(res, result, "Category deleted");
+  } catch (err) {
+    next(err);
+  }
+};

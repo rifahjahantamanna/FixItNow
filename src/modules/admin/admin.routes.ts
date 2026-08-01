@@ -13,5 +13,5 @@ router.patch("/users/:id", validate(updateUserStatusSchema), adminController.upd
 router.get("/bookings", adminController.getAllBookings);
 router.get("/categories", adminController.getAllCategories);
 router.post("/categories", validate(createCategorySchema), adminController.createCategory);
-
+router.delete("/categories/:id", adminController.deleteCategory);
 export default router;

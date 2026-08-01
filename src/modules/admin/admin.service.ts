@@ -60,3 +60,18 @@ export const createCategory = async (input: CreateCategoryInput) => {
 
   return prisma.category.create({ data: input });
 };
+export const deleteCategory = async (categoryId: string) => {
+  const category = await prisma.category.findUnique({ where: { id: categoryId } });
+
+  if (!category) {
+    throw new ApiError(404, "Category not found");
+  }
+
+  const servicesUsingCategory = await prisma.service.count({ where: { categoryId } });
+  if (servicesUsingCategory > 0) {
+    throw new ApiError(400, "Cannot delete a category that has services assigned to it");
+  }
+
+  await prisma.category.delete({ where: { id: categoryId } });
+  return { id: categoryId };
+};
