@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import { prisma } from "../../lib/prisma";
 import { signToken } from "../../utils/jwt";
 import { ApiError } from "../../utils/ApiError";
-import { RegisterInput, LoginInput } from "../../validators/auth.validator";
+import { RegisterInput, LoginInput, UpdateMeInput } from "../../validators/auth.validator";
 
 export const registerUser = async (input: RegisterInput) => {
   const existingUser = await prisma.user.findUnique({
@@ -85,5 +85,13 @@ export const getCurrentUser = async (userId: string) => {
     throw new ApiError(404, "User not found");
   }
 
+  return user;
+};
+export const updateMe = async (userId: string, input: UpdateMeInput) => {
+  const user = await prisma.user.update({
+    where: { id: userId },
+    data: input,
+    select: { id: true, name: true, email: true, role: true, isBanned: true, createdAt: true },
+  });
   return user;
 };

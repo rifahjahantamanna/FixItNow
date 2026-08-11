@@ -28,3 +28,12 @@ export const me = async (req: Request, res: Response, next: NextFunction) => {
     next(err);
   }
 };
+
+export const updateMe = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const user = await authService.updateMe(req.user!.userId, req.body);
+    success(res, user, "Profile updated");
+  } catch (err) {
+    next(err);
+  }
+};
