@@ -2,7 +2,7 @@ import bcrypt from "bcrypt";
 import { prisma } from "../../lib/prisma";
 import { signToken } from "../../utils/jwt";
 import { ApiError } from "../../utils/ApiError";
-import { RegisterInput, LoginInput, UpdateMeInput } from "../../validators/auth.validator";
+import { RegisterInput, LoginInput, UpdateMeInput, ChangePasswordInput } from "../../validators/auth.validator";
 
 export const registerUser = async (input: RegisterInput) => {
   const existingUser = await prisma.user.findUnique({
@@ -94,4 +94,17 @@ export const updateMe = async (userId: string, input: UpdateMeInput) => {
     select: { id: true, name: true, email: true, role: true, isBanned: true, createdAt: true },
   });
   return user;
+};
+
+export const changePassword = async (userId: string, input: ChangePasswordInput) => {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) throw new ApiError(404, "User not found");
+
+  const isMatch = await bcrypt.compare(input.currentPassword, user.password);
+  if (!isMatch) throw new ApiError(401, "Current password is incorrect");
+
+  const hashedPassword = await bcrypt.hash(input.newPassword, 10);
+  await prisma.user.update({ where: { id: userId }, data: { password: hashedPassword } });
+
+  return { message: "Password changed successfully" };
 };

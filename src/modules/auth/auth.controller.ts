@@ -37,3 +37,12 @@ export const updateMe = async (req: Request, res: Response, next: NextFunction) 
     next(err);
   }
 };
+
+export const changePassword = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const result = await authService.changePassword(req.user!.userId, req.body);
+    success(res, result, "Password changed");
+  } catch (err) {
+    next(err);
+  }
+};
